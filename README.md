@@ -13,7 +13,7 @@ Fitur yang sudah ada masih sederhana:
 
 ## Install
 
-Butuh Node.js 20 atau lebih baru.
+Butuh Node.js 20.19 atau lebih baru (disarankan Node 22+).
 
 ```bash
 git clone https://github.com/glarceny/StenlyBotBase.git
@@ -41,6 +41,8 @@ PAIRING_NUMBER=628xxxxxxxxxx node index.js
 ```
 
 Setelah berhasil terhubung, session akan tersimpan di folder `session/`. Folder tersebut tidak ikut masuk repository.
+
+Pairing code memakai mekanisme standar Baileys: kode 8 karakter dibuat otomatis oleh `sock.requestPairingCode(phoneNumber)` tanpa kode custom.
 
 ## Command
 
@@ -139,7 +141,7 @@ pm2 logs stenly-bot
 
 ## Catatan
 
-Ini masih berupa base bot, bukan bot dengan banyak fitur siap pakai. Beberapa utilitas media membutuhkan FFmpeg. Dependency utama Baileys menggunakan fork `@itsliaaa/baileys`.
+Ini masih berupa base bot, bukan bot dengan banyak fitur siap pakai. Beberapa utilitas media membutuhkan FFmpeg. Dependency utama Baileys menggunakan [LlamaBaileys](https://github.com/glarceny/LlamaBaileys) (`llamabaileys`).
 
 ## Kontribusi
 

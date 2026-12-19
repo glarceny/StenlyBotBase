@@ -4,7 +4,7 @@
 //  Updated : 13 September 2026
 // ===================================================
 
-const { generateWAMessageFromContent } = require("@itsliaaa/baileys");
+const { generateWAMessageFromContent } = require("llamabaileys");
 
 module.exports = {
     name: "menu",

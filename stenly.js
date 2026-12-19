@@ -19,7 +19,7 @@ const {
     getContentType,
     prepareWAMessageMedia,
     areJidsSameUser
-} = require("@itsliaaa/baileys");
+} = require("llamabaileys");
 
 const { 
     smsg,

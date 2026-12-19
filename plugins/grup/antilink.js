@@ -6,7 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { generateWAMessageFromContent } = require("@itsliaaa/baileys");
+const { generateWAMessageFromContent } = require("llamabaileys");
 
 const DATABASE = path.join(process.cwd(), "lib/database/antilink.json");
 const GROUP_LINK = /https?:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/i;

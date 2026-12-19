@@ -6,7 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { generateWAMessageFromContent } = require("@itsliaaa/baileys");
+const { generateWAMessageFromContent } = require("llamabaileys");
 const { categorySections } = require("../../lib/menu");
 
 function unwrap(content) {

@@ -4,7 +4,7 @@
 //  Updated : 13 September 2026
 // ===================================================
 
-const { generateWAMessageFromContent, prepareWAMessageMedia } = require("@itsliaaa/baileys");
+const { generateWAMessageFromContent, prepareWAMessageMedia } = require("llamabaileys");
 
 module.exports = {
     name: "sc",

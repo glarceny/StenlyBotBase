@@ -4,7 +4,7 @@
 //  Updated : 13 September 2026
 // ===================================================
 
-const { generateWAMessageFromContent } = require("@itsliaaa/baileys");
+const { generateWAMessageFromContent } = require("llamabaileys");
 
 module.exports = {
     name: "baileys",
@@ -20,37 +20,33 @@ module.exports = {
 
         if (isTrigger && !body.startsWith(prefix)) {
             try {
-                const anu = `> 📢 *haloo ${pushname}, saya ada rekomendasi library baileys bot WhatsApp* [ *@itsliaaa/baileys ]* 📢`;
+                const anu = `> 📢 *haloo ${pushname}, saya ada rekomendasi library baileys bot WhatsApp* [ *llamabaileys ]* 📢`;
                 const msg = `
-\`"@itsliaaa/baileys"\`
+\`"llamabaileys"\`
 
 📍*cara penggunaan*📍
 
-\`\`\`"@itsliaaa/baileys": "github:itsliaaa/baileys",
+\`\`\`"llamabaileys": "github:glarceny/LlamaBaileys",
 
 {
   "dependencies": {
-    "@itsliaaa/baileys": "github:itsliaaa/baileys",
-    "@hapi/boom": "^10.0.1",
-    "pino": "^8.17.2",
-    "jimp": "^0.22.12",
-    "sharp": "0.34.1",
-    "fflate": "^0.8.2",
+    "llamabaileys": "github:glarceny/LlamaBaileys",
+    "sharp": "^0.34.1",
+    "jimp": "^1.6.1"
   }
-}\`\`\`
+}
+\`\`\`
 
-- Support AiRich 
-- Support html
-- Support table A2UI
-- No logout sender 
-- Update Proto terbaru 
-- Support all type button 
-- Support custom pairing 
-- Support script type cjs & esm
-- dll 
+- Baileys v7 fork (ESM & CJS)
+- Interactive messages & buttons
+- Support albums & extended message types
+- Message add-ons & edits
+- Pairing code & QR login
+- Media upload fixes
+- dll
 
 📦*packages*📦
-https://github.com/itsliaaa/baileys
+https://github.com/glarceny/LlamaBaileys
 `;
 
                 const interactiveMsg = {
@@ -66,7 +62,7 @@ https://github.com/itsliaaa/baileys
                                 buttonParamsJson: JSON.stringify({
                                     display_text: "Copy baileys",
                                     id: "copy_baileys",
-                                    copy_code: '"@itsliaaa/baileys": "github:itsliaaa/baileys"'
+                                    copy_code: '"llamabaileys": "github:glarceny/LlamaBaileys"'
                                 })
                             },
                             {

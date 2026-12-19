@@ -4,7 +4,7 @@
 //  Updated : 13 September 2026
 // ===================================================
 
-const { generateWAMessageFromContent, downloadContentFromMessage } = require("@itsliaaa/baileys");
+const { generateWAMessageFromContent, downloadContentFromMessage } = require("llamabaileys");
 const sharp = require("sharp");
 const { categorySections } = require("../../lib/menu");
 

@@ -1,4 +1,4 @@
- 
+
 // ===================================================
 //  Stenly WhatsApp Bot
 //  Creator : Stenly Christian
@@ -14,9 +14,8 @@ DisconnectReason,
 fetchLatestBaileysVersion,
 makeInMemoryStore,
 jidDecode,
-downloadContentFromMessage,
-makeCacheableSignalKeyStore
-} = require("@itsliaaa/baileys");
+downloadContentFromMessage
+} = require("llamabaileys");
 const pino = require('pino');
 const readline = require("readline");
 const fs = require('fs');
@@ -30,20 +29,39 @@ const question = (text) => new Promise(resolve => rl.question(text, resolve));
 
 const store = makeInMemoryStore({ logger: pino({ level: 'silent' }) });
 
+let savedPairingNumber = null;
+
+async function getPairingNumber() {
+    if (savedPairingNumber) return savedPairingNumber;
+    const rawNumber = process.env.PAIRING_NUMBER || process.argv[2] || await question(`\nSilahkan masukkan nomor (628xxx):\n`);
+    const phoneNumber = String(rawNumber).replace(/[^0-9]/g, '');
+    if (!phoneNumber) {
+        console.log(chalk.red("Nomor WhatsApp tidak ditemukan untuk pairing code!"));
+        return null;
+    }
+    savedPairingNumber = phoneNumber;
+    return phoneNumber;
+}
+
 async function connectToWhatsApp() {
 const { state, saveCreds } = await useMultiFileAuthState("./session");
 const { version } = await fetchLatestBaileysVersion();
+
+let pairingNumber = null;
+if (usePairingCode && !state.creds.registered) {
+    pairingNumber = await getPairingNumber();
+    if (!pairingNumber) return;
+}
 
 const sock = makeWASocket({
 version,
 printQRInTerminal: !usePairingCode,
 browser: ["Ubuntu", "Chrome", "20.0.04"],
 logger: pino({ level: 'silent' }),
-auth: {
-creds: state.creds,
-keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
-}
+auth: state
 });
+
+sock.ev.on('creds.update', saveCreds);
 
 const client = sock
 const conn = client
@@ -59,32 +77,6 @@ return jid
 }
 
 store.bind(sock.ev);
-
-if (usePairingCode && !sock.authState.creds.registered) {
-    setTimeout(async () => {
-        try {
-            const rawNumber = process.env.PAIRING_NUMBER || process.argv[2] || await question(`\nSilahkan masukkan nomor (628xxx):\n`);
-            const phoneNumber = String(rawNumber).replace(/[^0-9]/g, '');
-            if (!phoneNumber) {
-                console.log(chalk.red("Nomor WhatsApp tidak ditemukan untuk pairing code!"));
-                return;
-            }
-            console.log(chalk.yellow(`Meminta pairing code untuk nomor: ${phoneNumber}...`));
-            let code;
-            try {
-                code = await sock.requestPairingCode(phoneNumber, "STENLYCL");
-            } catch (e) {
-                console.log(chalk.yellow("Custom pairing code gagal, mencoba code otomatis..."));
-                code = await sock.requestPairingCode(phoneNumber);
-            }
-            console.log(chalk.bold.green("\n================================="));
-            console.log(chalk.bold.blue("PAIRING CODE: ") + chalk.bold.white.bgBlue(` ${code} `));
-            console.log(chalk.bold.green("=================================\n"));
-        } catch (err) {
-            console.error(chalk.red("Gagal meminta pairing code:"), err);
-        }
-    }, 4000);
-}
 
 sock.ev.on('messages.upsert', async ({ messages }) => {
 try {
@@ -112,19 +104,35 @@ try {
 
 sock.public = true
 
-sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
+let pairingRequested = false;
+
+sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
+if (qr && usePairingCode && !state.creds.registered && !pairingRequested && pairingNumber) {
+    pairingRequested = true;
+    try {
+        console.log(chalk.yellow(`Meminta pairing code untuk nomor: ${pairingNumber}...`));
+        const code = await sock.requestPairingCode(pairingNumber);
+        console.log(chalk.bold.green("\n================================="));
+        console.log(chalk.bold.blue("PAIRING CODE: ") + chalk.bold.white.bgBlue(` ${code} `));
+        console.log(chalk.bold.green("=================================\n"));
+    } catch (err) {
+        pairingRequested = false;
+        savedPairingNumber = null;
+        console.error(chalk.red("Gagal meminta pairing code:"), err);
+    }
+}
 if (connection === 'open') {
+pairingRequested = false;
+savedPairingNumber = null;
 console.log(chalk.green("==> BOT BERHASIL TERHUBUNG KE WHATSAPP! <=="));
 }
 if (connection === 'close') {
 console.log(chalk.yellow("Koneksi terputus:"), lastDisconnect?.error?.message || lastDisconnect?.error);
 if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) {
-connectToWhatsApp();
+setTimeout(() => connectToWhatsApp(), 2000);
 }
 }
 });
-
-sock.ev.on('creds.update', saveCreds);
 }
 
 connectToWhatsApp();
